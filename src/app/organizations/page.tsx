@@ -37,6 +37,7 @@ export default function OrganizationsPage() {
     extendTrial,
     upgradePlan,
     toggleOrgStatus,
+    adjustTokenLimit,
   } = useDashboard();
 
   // Filters State
@@ -54,6 +55,7 @@ export default function OrganizationsPage() {
   const [showEditModal, setShowEditModal] = useState(false);
   const [showExtendModal, setShowExtendModal] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [showTokenModal, setShowTokenModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   
   // Selection States
@@ -88,6 +90,10 @@ export default function OrganizationsPage() {
   });
 
   const [upgradePlanId, setUpgradePlanId] = useState("");
+  const [tokenForm, setTokenForm] = useState({
+    limitType: "default",
+    customLimit: "",
+  });
 
   // Sort and Filter computations
   const filteredOrgs = useMemo(() => {
@@ -252,6 +258,30 @@ export default function OrganizationsPage() {
     if (selectedOrg && upgradePlanId) {
       upgradePlan(selectedOrg.id, upgradePlanId);
       setShowUpgradeModal(false);
+    }
+  };
+
+  const handleOpenAdjustToken = (org: Organization) => {
+    setSelectedOrg(org);
+    const plan = plans.find((p) => p.id === org.planId);
+    setTokenForm({
+      limitType: org.customTokenLimit ? "custom" : "default",
+      customLimit: org.customTokenLimit || plan?.tokenLimit || "",
+    });
+    setShowTokenModal(true);
+    setActiveMenuId(null);
+  };
+
+  const handleSaveTokenLimit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (selectedOrg) {
+      const limit = tokenForm.limitType === "default" ? null : tokenForm.customLimit.trim();
+      if (tokenForm.limitType === "custom" && !limit) {
+        alert("Please specify a custom token limit.");
+        return;
+      }
+      adjustTokenLimit(selectedOrg.id, limit);
+      setShowTokenModal(false);
     }
   };
 
@@ -426,10 +456,23 @@ export default function OrganizationsPage() {
                           <span className="text-4xs text-slate-400 mt-0.5 block">{org.email}</span>
                         </div>
                       </td>
-                      <td className="px-5 py-4.5">
-                        <span className={`px-2.5 py-0.5 border rounded-full text-3xs font-medium ${getPlanBadgeStyle(org.planId)}`}>
-                          {plan ? plan.name : "Unknown"}
-                        </span>
+                      <td className="px-5 py-4.5 text-left">
+                        <div>
+                          <span className={`px-2.5 py-0.5 border rounded-full text-3xs font-medium ${getPlanBadgeStyle(org.planId)}`}>
+                            {plan ? plan.name : "Unknown"}
+                          </span>
+                          <div className="mt-1 flex items-center gap-1 text-4xs text-slate-500 font-medium">
+                            <Sparkles className="w-3 h-3 text-indigo-500" />
+                            <span>Quota:</span>
+                            {org.customTokenLimit ? (
+                              <span className="text-indigo-600 font-bold bg-indigo-50 px-1 py-0.5 rounded border border-indigo-100">
+                                {org.customTokenLimit} (Custom)
+                              </span>
+                            ) : (
+                              <span>{plan?.tokenLimit || "N/A"}</span>
+                            )}
+                          </div>
+                        </div>
                       </td>
                       <td className="px-5 py-4.5 font-medium text-slate-800">
                         {org.userCount} / {org.maxUsers}
@@ -528,6 +571,13 @@ export default function OrganizationsPage() {
                                 className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 rounded-lg hover:bg-slate-50 transition-colors text-left"
                               >
                                 <Zap className="w-3.5 h-3.5 text-violet-500" /> Upgrade Plan
+                              </button>
+
+                              <button
+                                onClick={() => handleOpenAdjustToken(org)}
+                                className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-600 rounded-lg hover:bg-slate-50 transition-colors text-left"
+                              >
+                                <Sparkles className="w-3.5 h-3.5 text-indigo-500" /> Adjust Token Limit
                               </button>
 
                               <div className="w-full h-px bg-slate-100 my-1" />
@@ -894,6 +944,114 @@ export default function OrganizationsPage() {
               className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-sm focus:outline-none transition-colors"
             >
               Confirm Upgrade
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* MODAL: Adjust Token Limit */}
+      <Modal isOpen={showTokenModal} onClose={() => setShowTokenModal(false)} title={`Adjust AI Token Limit: ${selectedOrg?.name}`}>
+        <form onSubmit={handleSaveTokenLimit} className="space-y-4">
+          <div className="space-y-4">
+            <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200/60 text-xs text-left leading-normal space-y-2">
+              <div className="flex justify-between">
+                <span className="text-slate-400 font-medium">Organization Name:</span>
+                <span className="font-bold text-slate-800">{selectedOrg?.name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400 font-medium">Active Subscription Plan:</span>
+                <span className="font-bold text-indigo-600">
+                  {plans.find((p) => p.id === selectedOrg?.planId)?.name || "Unknown"}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400 font-medium">Plan Default Quota:</span>
+                <span className="font-semibold text-slate-700">
+                  {plans.find((p) => p.id === selectedOrg?.planId)?.tokenLimit || "N/A"}
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-left">
+              <label className="text-3xs font-bold text-slate-600 uppercase tracking-wider">Quota Configuration Mode</label>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setTokenForm({ ...tokenForm, limitType: "default" })}
+                  className={`p-3 border rounded-lg flex flex-col items-center justify-center gap-1 transition-all ${
+                    tokenForm.limitType === "default"
+                      ? "border-indigo-600 bg-indigo-50/40 text-indigo-700 shadow-sm"
+                      : "border-slate-200 hover:bg-slate-50 text-slate-500"
+                  }`}
+                >
+                  <span className="text-xs font-bold">Plan Default</span>
+                  <span className="text-4xs opacity-80">Use standard quota allocation</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTokenForm({ ...tokenForm, limitType: "custom" })}
+                  className={`p-3 border rounded-lg flex flex-col items-center justify-center gap-1 transition-all ${
+                    tokenForm.limitType === "custom"
+                      ? "border-indigo-600 bg-indigo-50/40 text-indigo-700 shadow-sm"
+                      : "border-slate-200 hover:bg-slate-50 text-slate-500"
+                  }`}
+                >
+                  <span className="text-xs font-bold">Custom Override</span>
+                  <span className="text-4xs opacity-80">Specify custom token quota</span>
+                </button>
+              </div>
+            </div>
+
+            {tokenForm.limitType === "custom" && (
+              <div className="space-y-3.5 text-left border-t border-slate-100 pt-3.5 animate-slide-down">
+                <div className="space-y-1">
+                  <label className="text-3xs font-bold text-slate-600 uppercase tracking-wider">Custom Token Limit Value</label>
+                  <input
+                    type="text"
+                    required
+                    value={tokenForm.customLimit}
+                    onChange={(e) => setTokenForm({ ...tokenForm, customLimit: e.target.value })}
+                    placeholder="e.g. 750K, 1.5M, 10M"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-semibold"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-4xs font-bold text-slate-400 uppercase tracking-wider">Quick Select Quotas</label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {["100K", "250K", "500K", "750K", "1M", "2M", "5M", "10M"].map((quota) => (
+                      <button
+                        key={quota}
+                        type="button"
+                        onClick={() => setTokenForm({ ...tokenForm, customLimit: quota })}
+                        className={`px-2 py-1 border rounded text-3xs font-medium transition-all ${
+                          tokenForm.customLimit === quota
+                            ? "bg-indigo-600 text-white border-indigo-600"
+                            : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                        }`}
+                      >
+                        {quota}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setShowTokenModal(false)}
+              className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold focus:outline-none transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-sm focus:outline-none transition-colors"
+            >
+              Save Quota Override
             </button>
           </div>
         </form>

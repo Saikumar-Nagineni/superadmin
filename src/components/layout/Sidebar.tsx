@@ -28,7 +28,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed })
     { name: "Organizations", path: "/organizations", icon: Building2 },
     { name: "Users", path: "/users", icon: Users },
     { name: "Plans", path: "/plans", icon: CreditCard },
-    { name: "Reports", path: "/reports", icon: BarChart3 },
+    // { name: "Reports", path: "/reports", icon: BarChart3 },
     // { name: "Settings", path: "/settings", icon: Settings },
   ];
 

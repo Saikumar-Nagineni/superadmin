@@ -374,14 +374,14 @@ export default function DashboardPage() {
           <h1 className="text-xl font-bold text-slate-800 tracking-tight">Platform Analytics</h1>
           <p className="text-3xs text-slate-500 mt-1">Real-time statistics across tenants and modules.</p>
         </div>
-        <div className="flex items-center gap-3">
+        {/* <div className="flex items-center gap-3">
           <Link
             href="/organizations"
             className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-all"
           >
             <Plus className="w-4 h-4" /> Add Organization
           </Link>
-        </div>
+        </div> */}
       </div>
 
       {/* 8 KPI Cards Grid */}
@@ -402,9 +402,8 @@ export default function DashboardPage() {
               <div className="mt-4 flex items-baseline gap-2">
                 <span className="text-lg font-bold text-slate-800 tracking-tight">{kpi.value}</span>
                 <span
-                  className={`text-4xs font-semibold flex items-center ${
-                    kpi.isPositive ? "text-emerald-600" : "text-rose-600"
-                  }`}
+                  className={`text-4xs font-semibold flex items-center ${kpi.isPositive ? "text-emerald-600" : "text-rose-600"
+                    }`}
                 >
                   {kpi.isPositive ? (
                     <ArrowUpRight className="w-3 h-3 mr-0.5" />
@@ -421,9 +420,8 @@ export default function DashboardPage() {
       </div>
 
       {/* Analytics Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Organization & User Growth Charts */}
-        <div className="bg-white p-5 border border-slate-200/60 rounded-xl card-shadow lg:col-span-2 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* <div className="bg-white p-5 border border-slate-200/60 rounded-xl card-shadow lg:col-span-2 space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
               <TrendingUp className="w-4.5 h-4.5 text-indigo-500" /> Platform Growth Trends
@@ -435,7 +433,6 @@ export default function DashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-            {/* ECharts Line Chart for Organization Growth */}
             <div className="space-y-2 text-center">
               <span className="text-3xs font-semibold text-slate-400 uppercase tracking-wider">Tenant Growth</span>
               <div className="h-44 bg-slate-50/25 rounded-lg border border-slate-100 p-1">
@@ -443,7 +440,6 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* ECharts Bar Chart for User Growth */}
             <div className="space-y-2 text-center">
               <span className="text-3xs font-semibold text-slate-400 uppercase tracking-wider">User Acquisition</span>
               <div className="h-44 bg-slate-50/25 rounded-lg border border-slate-100 p-1">
@@ -451,7 +447,7 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* Plan Distribution Donut Chart */}
         <div className="bg-white p-5 border border-slate-200/60 rounded-xl card-shadow flex flex-col justify-between">
@@ -460,24 +456,7 @@ export default function DashboardPage() {
             <div ref={planDistributionRef} className="w-full h-full" />
           </div>
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Monthly Revenue Trend Chart */}
-        <div className="bg-white p-5 border border-slate-200/60 rounded-xl card-shadow lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-800 tracking-tight">Monthly Recurring Revenue (MRR)</h2>
-            <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full">
-              Current MRR: ${monthlyRevenue}
-            </span>
-          </div>
-
-          <div className="h-48 bg-slate-50/25 border border-slate-100 rounded-lg p-1">
-            <div ref={revenueTrendRef} className="w-full h-full" />
-          </div>
-        </div>
-
-        {/* Recent Activities Timeline Feed */}
         <div className="bg-white p-5 border border-slate-200/60 rounded-xl card-shadow flex flex-col h-full">
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
             <h2 className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
@@ -513,6 +492,25 @@ export default function DashboardPage() {
             )}
           </div>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Monthly Revenue Trend Chart */}
+        {/* <div className="bg-white p-5 border border-slate-200/60 rounded-xl card-shadow lg:col-span-2 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-slate-800 tracking-tight">Monthly Recurring Revenue (MRR)</h2>
+            <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+              Current MRR: ${monthlyRevenue}
+            </span>
+          </div>
+
+          <div className="h-48 bg-slate-50/25 border border-slate-100 rounded-lg p-1">
+            <div ref={revenueTrendRef} className="w-full h-full" />
+          </div>
+        </div> */}
+
+        {/* Recent Activities Timeline Feed */}
+
       </div>
     </div>
   );

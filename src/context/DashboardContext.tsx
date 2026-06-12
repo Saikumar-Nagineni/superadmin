@@ -18,7 +18,7 @@ export interface Plan {
     ingenCustomer: boolean;
     ingenOptim: boolean;
     ingenTracker: boolean;
-    sparkAI: boolean;
+    // sparkAI: boolean;
   };
   status: "active" | "inactive";
 }
@@ -39,6 +39,7 @@ export interface Organization {
   subscriptionEndDate: string | null;
   status: "active" | "suspended";
   createdAt: string;
+  customTokenLimit?: string;
 }
 
 export interface User {
@@ -78,7 +79,7 @@ interface DashboardContextType {
   users: User[];
   activityLogs: ActivityLog[];
   settings: GlobalSettings;
-  
+
   // Organization operations
   addOrganization: (org: Omit<Organization, "id" | "createdAt" | "trialStartDate" | "trialEndDate" | "subscriptionEndDate" | "userCount">) => Organization;
   updateOrganization: (id: string, updates: Partial<Organization>) => void;
@@ -86,6 +87,7 @@ interface DashboardContextType {
   extendTrial: (orgId: string, extensionDays: number, reason: string) => void;
   upgradePlan: (orgId: string, planId: string) => void;
   toggleOrgStatus: (orgId: string) => void;
+  adjustTokenLimit: (orgId: string, limit: string | null) => void;
 
   // User operations
   addUser: (user: Omit<User, "id" | "createdAt" | "lastLogin">) => void;
@@ -101,7 +103,7 @@ interface DashboardContextType {
 
   // Settings operations
   updateSettings: (updates: Partial<GlobalSettings>) => void;
-  
+
   // System logs
   addLog: (action: string, details: string) => void;
 }
@@ -125,7 +127,7 @@ const initialPlans: Plan[] = [
       ingenCustomer: false,
       ingenOptim: false,
       ingenTracker: false,
-      sparkAI: true,
+      // sparkAI: true,
     },
     status: "active",
   },
@@ -144,7 +146,7 @@ const initialPlans: Plan[] = [
       ingenCustomer: true,
       ingenOptim: true,
       ingenTracker: false,
-      sparkAI: true,
+      // sparkAI: true,
     },
     status: "active",
   },
@@ -163,7 +165,7 @@ const initialPlans: Plan[] = [
       ingenCustomer: true,
       ingenOptim: true,
       ingenTracker: true,
-      sparkAI: true,
+      // sparkAI: true,
     },
     status: "active",
   },
@@ -709,7 +711,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             ingenCustomer: p.features.ingenCustomer || false,
             ingenOptim: p.features.ingenOptim || false,
             ingenTracker: p.features.ingenTracker || false,
-            sparkAI: p.features.sparkAI || false,
+            // sparkAI: p.features.sparkAI || false,
           }
         }));
         setPlans(migrated);
@@ -774,14 +776,14 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const id = `org-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
     const now = new Date();
     const trialStartDate = now.toISOString();
-    
+
     let trialEndDate = new Date();
     trialEndDate.setDate(now.getDate() + orgData.trialDurationDays);
     const trialEndDateStr = trialEndDate.toISOString();
 
     let trialStatus: Organization["trialStatus"] = orgData.trialStatus;
     let subscriptionEndDate = null;
-    
+
     if (trialStatus === "paid") {
       const subEnd = new Date();
       subEnd.setFullYear(now.getFullYear() + 1); // default 1 year paid subscription
@@ -799,7 +801,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
 
     setOrganizations((prev) => [newOrg, ...prev]);
-    
+
     // Add default admin user
     const newAdminUser: User = {
       id: `user-${Date.now()}-admin-${Math.random().toString(36).substring(2, 9)}`,
@@ -815,7 +817,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setUsers((prev) => [newAdminUser, ...prev]);
 
     addLog(
-      "Organization Created", 
+      "Organization Created",
       `Organization '${newOrg.name}' created on plan '${newOrg.planId}' with Admin '${newOrg.adminName}'`
     );
 
@@ -860,15 +862,15 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           const currentExpiry = new Date(org.trialEndDate);
           currentExpiry.setDate(currentExpiry.getDate() + extensionDays);
           const newExpiryStr = currentExpiry.toISOString();
-          
+
           const updated: Organization = {
             ...org,
             trialEndDate: newExpiryStr,
             trialStatus: "trial", // make sure status is trial
           };
-          
+
           addLog(
-            "Trial Extended", 
+            "Trial Extended",
             `Trial for '${org.name}' extended by ${extensionDays} days to ${newExpiryStr.split("T")[0]}. Reason: ${reason}`
           );
           return updated;
@@ -889,7 +891,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           const now = new Date();
           const subEnd = new Date();
           subEnd.setFullYear(now.getFullYear() + 1); // 1 year plan
-          
+
           const updated: Organization = {
             ...org,
             planId,
@@ -897,9 +899,9 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             subscriptionEndDate: subEnd.toISOString(),
             maxUsers: targetPlan.maxUsers,
           };
-          
+
           addLog(
-            "Plan Upgraded", 
+            "Plan Upgraded",
             `Organization '${org.name}' plan upgraded to '${targetPlan.name}'`
           );
           return updated;
@@ -916,7 +918,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         if (org.id === orgId) {
           const newStatus: Organization["status"] = org.status === "active" ? "suspended" : "active";
           const updated = { ...org, status: newStatus };
-          
+
           // Also status check all users in the org
           setUsers((uPrev) =>
             uPrev.map((u) => {
@@ -930,6 +932,28 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           addLog(
             newStatus === "suspended" ? "Organization Suspended" : "Organization Activated",
             `Organization '${org.name}' was ${newStatus}`
+          );
+          return updated;
+        }
+        return org;
+      })
+    );
+  };
+
+  // Adjust Token Limit
+  const adjustTokenLimit = (orgId: string, limit: string | null) => {
+    setOrganizations((prev) =>
+      prev.map((org) => {
+        if (org.id === orgId) {
+          const updated: Organization = {
+            ...org,
+            customTokenLimit: limit || undefined,
+          };
+          addLog(
+            "Token Limit Adjusted",
+            limit
+              ? `Adjusted AI token limit for '${org.name}' to ${limit}`
+              : `Reset AI token limit for '${org.name}' to plan default`
           );
           return updated;
         }
@@ -983,7 +1007,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     if (!user) return;
 
     setUsers((prev) => prev.filter((u) => u.id !== id));
-    
+
     // Decrement user count in organization
     setOrganizations((prev) =>
       prev.map((org) => {
@@ -1004,7 +1028,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         if (user.id === id) {
           const newStatus: User["status"] = user.status === "active" ? "suspended" : "active";
           addLog(
-            newStatus === "suspended" ? "User Suspended" : "User Activated", 
+            newStatus === "suspended" ? "User Suspended" : "User Activated",
             `User '${user.name}' status set to ${newStatus}`
           );
           return { ...user, status: newStatus };
@@ -1084,6 +1108,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         extendTrial,
         upgradePlan,
         toggleOrgStatus,
+        adjustTokenLimit,
         addUser,
         updateUser,
         deleteUser,

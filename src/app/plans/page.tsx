@@ -51,7 +51,7 @@ export default function PlansPage() {
       ingenCustomer: false,
       ingenOptim: false,
       ingenTracker: false,
-      sparkAI: false,
+      // sparkAI: false,
     },
     status: "active" as Plan["status"],
   });
@@ -72,7 +72,7 @@ export default function PlansPage() {
         ingenCustomer: false,
         ingenOptim: true,
         ingenTracker: false,
-        sparkAI: true,
+        // sparkAI: true,
       },
       status: "active",
     });
@@ -96,7 +96,7 @@ export default function PlansPage() {
         ingenCustomer: plan.features.ingenCustomer || false,
         ingenOptim: plan.features.ingenOptim || false,
         ingenTracker: plan.features.ingenTracker || false,
-        sparkAI: plan.features.sparkAI || false,
+        // sparkAI: plan.features.sparkAI || false,
       },
       status: plan.status,
     });
@@ -367,7 +367,7 @@ export default function PlansPage() {
                   ingenCustomer: "Ingen Customer",
                   ingenOptim: "Ingen Optim",
                   ingenTracker: "Ingen Tracker",
-                  sparkAI: "Spark AI",
+                  // sparkAI: "Spark AI",
                 };
                 const isEnabled = formState.features[key];
 
